@@ -196,18 +196,28 @@ class MainActivity : Activity() {
         fun field(hint: String, value: String) = EditText(this).apply {
             this.hint = hint; setText(value); setSingleLine(); form.addView(this)
         }
-        val host = field("IP Batocera", prefs.getString("host", "batocera.local")!!)
+        val host = field("IP address, contoh 192.168.1.10", prefs.getString("host", "")!!)
         val user = field("User", prefs.getString("user", "root")!!)
-        val pass = field("Password", "linux").apply {
+        val pass = field("Password", prefs.getString("pass", "")!!).apply {
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
         }
-        AlertDialog.Builder(this).setTitle("Hubungkan lewat SSH").setView(form)
-            .setPositiveButton("Hubungkan") { _, _ ->
+        AlertDialog.Builder(this).setTitle("Login SSH Batocera").setView(form)
+            .setNegativeButton("Batal", null)
+            .setPositiveButton("Login") { _, _ ->
                 val h = host.text.toString().trim(); val u = user.text.toString().trim()
-                prefs.edit().putString("host", h).putString("user", u).apply()
-                report("Menghubungkan...")
-                use { SshLink(h, u, pass.text.toString(), report) }
+                val p = pass.text.toString()
+                if (h.isEmpty() || u.isEmpty() || p.isEmpty()) report("Isi IP address, user, dan password")
+                else {
+                    prefs.edit().putString("host", h).putString("user", u).putString("pass", p).apply()
+                    report("Menghubungkan...")
+                    use { SshLink(h, u, p, report) }
+                }
             }.show()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        (link as? BtLink)?.resume()
     }
 
     override fun onPause() {
