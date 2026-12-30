@@ -9,6 +9,15 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v3
         with: { gradle-version: '8.7' }
-      - run: gradle assembleDebug
+      - name: Build
+        run: |
+          for z in *.zip; do if [ -f "$z" ]; then unzip -o "$z"; fi; done
+          F=$(find . -name settings.gradle | head -n 1)
+          if [ -z "$F" ]; then echo "settings.gradle tidak ada"; find . -type f; exit 1; fi
+          cd "$(dirname "$F")"
+          gradle assembleDebug
       - uses: actions/upload-artifact@v4
-        with: { name: RetroZoneRemote, path: app/build/outputs/apk/debug/*.apk }
+        with:
+          name: RetroZoneRemote
+          path: '**/build/outputs/apk/debug/*.apk'
+          if-no-files-found: error
