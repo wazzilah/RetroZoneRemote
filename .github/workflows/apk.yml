@@ -9,15 +9,17 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v3
         with: { gradle-version: '8.7' }
-      - name: Build
+      - name: Susun folder
         run: |
-          for z in *.zip; do if [ -f "$z" ]; then unzip -o "$z"; fi; done
-          F=$(find . -name settings.gradle | head -n 1)
-          if [ -z "$F" ]; then echo "settings.gradle tidak ada"; find . -type f; exit 1; fi
-          cd "$(dirname "$F")"
-          gradle assembleDebug
+          for f in RetroZoneRemote_*; do
+            p=$(echo "${f#RetroZoneRemote_}" | tr '_' '/')
+            mkdir -p "$(dirname "$p")"
+            cp "$f" "$p"
+          done
+          find app -type f
+      - run: gradle assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: RetroZoneRemote
-          path: '**/build/outputs/apk/debug/*.apk'
+          path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
